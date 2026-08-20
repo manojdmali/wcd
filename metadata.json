@@ -1,0 +1,10 @@
+{
+  "name": "SUCHETA - Odisha WCD & Mission Shakti Unified Portal",
+  "description": "State Unified Child, Health-nutrition and Entitlement Tracking Architecture with AI Voice-enabled SUCHeTa Sahayak, NIRDHARA Golden Record, SATHI, DRUSTI, PRAHARI, RAKHYA, and PRAVAHA.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
