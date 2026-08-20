@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+/* ===== Accessibility: Font Size Scaling ===== */
+html.font-sm  { font-size: 14px; }
+html.font-md  { font-size: 16px; }
+html.font-lg  { font-size: 19px; }
+
+/* ===== Accessibility: High Contrast Mode ===== */
+html.high-contrast,
+html.high-contrast body {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+html.high-contrast a,
+html.high-contrast button {
+  outline: 2px solid #ffdd00;
+}
+html.high-contrast .bg-white,
+html.high-contrast .bg-slate-50,
+html.high-contrast .bg-slate-100 {
+  background-color: #111 !important;
+  color: #fff !important;
+  border-color: #ffdd00 !important;
+}
+html.high-contrast .text-slate-900,
+html.high-contrast .text-slate-800,
+html.high-contrast .text-slate-700,
+html.high-contrast .text-slate-600,
+html.high-contrast .text-slate-500 {
+  color: #fff !important;
+}

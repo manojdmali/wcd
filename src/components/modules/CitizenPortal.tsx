@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   User,
@@ -32,8 +32,7 @@ import {
   Download,
   Filter,
   Phone,
-  RefreshCw,
-  HelpCircle
+  RefreshCw
 } from 'lucide-react';
 import { ODISHA_SCHEMES, MOCK_PAYMENTS, MOCK_GRIEVANCES } from '../../data/mockData';
 import { HeroVideo } from '../common/HeroVideo';
@@ -110,6 +109,16 @@ export const CitizenPortal: React.FC = () => {
     }
   };
 
+  // Scroll to section content whenever the active tab changes (triggered by navbar click)
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (contentRef.current) {
+      const navbarHeight = 130; // approx sticky header height in px
+      const top = contentRef.current.getBoundingClientRect().top + window.scrollY - navbarHeight;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }, [citizenActiveTab]);
+
   // Filter schemes
   const filteredSchemes = ODISHA_SCHEMES.filter(sch => {
     const matchesCategory = schemeCategoryFilter === 'all' || sch.category === schemeCategoryFilter;
@@ -130,112 +139,6 @@ export const CitizenPortal: React.FC = () => {
     return true;
   });
 
-  // Citizen Menu Tabs Definition with English, Odia, and Hindi
-  const menuTabs = [
-    {
-      id: 'profile' as const,
-      label:
-        language === 'or'
-          ? 'ପ୍ରୋଫାଇଲ୍'
-          : language === 'hi'
-          ? 'नागरिक प्रोफ़ाइल'
-          : 'Profile',
-      sublabel:
-        language === 'or'
-          ? 'ଡିଜିଟାଲ୍ ଆଇଡି ଓ ତଥ୍ୟ'
-          : language === 'hi'
-          ? 'गोल्डन रिकॉर्ड एवं आईडी'
-          : 'Golden Record & ID',
-      icon: User,
-      badge: 'Verified'
-    },
-    {
-      id: 'details' as const,
-      label:
-        language === 'or'
-          ? 'ପରିବାର ବିବରଣୀ'
-          : language === 'hi'
-          ? 'परिवार एवं पोषण'
-          : 'Household Details',
-      sublabel:
-        language === 'or'
-          ? 'ସଦସ୍ୟ ଓ ଶିଶୁ ପୋଷଣ'
-          : language === 'hi'
-          ? 'सदस्य एवं बाल स्वास्थ्य'
-          : 'Family & Nutrition',
-      icon: Users,
-      badge: `${currentHousehold.members.length} Members`
-    },
-    {
-      id: 'dbt' as const,
-      label:
-        language === 'or'
-          ? 'ଡିବିଟି ପାଉଣା (DBT)'
-          : language === 'hi'
-          ? 'डीबीटी भुगतान'
-          : 'DBT Payments',
-      sublabel:
-        language === 'or'
-          ? 'ସୁଭଦ୍ରା ଓ ମମତା ଟଙ୍କା'
-          : language === 'hi'
-          ? 'सुभद्रा एवं ममता लेज़र'
-          : 'Bank Transfer Ledger',
-      icon: CreditCard,
-      badge: '₹17,500'
-    },
-    {
-      id: 'schemes' as const,
-      label:
-        language === 'or'
-          ? '୯ଟି ଯୋଜନା'
-          : language === 'hi'
-          ? '९ कल्याणकारी योजनाएं'
-          : 'Schemes Data',
-      sublabel:
-        language === 'or'
-          ? 'ସୁବିଧା ଓ ଯୋଗ୍ୟତା'
-          : language === 'hi'
-          ? 'कैटलॉग एवं पात्रता'
-          : 'Catalog & Eligibility',
-      icon: BookOpen,
-      badge: '9 Schemes'
-    },
-    {
-      id: 'grievances' as const,
-      label:
-        language === 'or'
-          ? 'ଅଭିଯୋଗ (SLA)'
-          : language === 'hi'
-          ? 'शिकायत निवारण'
-          : 'Grievance & Help',
-      sublabel:
-        language === 'or'
-          ? '୭ ଦିନ ସମାଧାନ ସେବା'
-          : language === 'hi'
-          ? '७-दिवसीय समाधान'
-          : '7-Day SLA Forum',
-      icon: MessageSquarePlus,
-      badge: `${userGrievances.length} Tickets`
-    },
-    {
-      id: 'faqs' as const,
-      label:
-        language === 'or'
-          ? 'ପ୍ରଶ୍ନୋତ୍ତର (FAQs)'
-          : language === 'hi'
-          ? 'प्रश्नोत्तरी (FAQs)'
-          : 'FAQs & Rules',
-      sublabel:
-        language === 'or'
-          ? 'ସାଧାରଣ ପ୍ରଶ୍ନ ଓ ସମାଧାନ'
-          : language === 'hi'
-          ? 'सामान्य प्रश्न एवं नियम'
-          : 'Questions & Solutions',
-      icon: HelpCircle,
-      badge: 'Help'
-    }
-  ];
-
   return (
     <div className="space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-24 md:pb-16">
       
@@ -245,83 +148,135 @@ export const CitizenPortal: React.FC = () => {
       {/* 2. Interactive Flagship Schemes Deep-Dive Carousel */}
       <CitizenHeroShowcase onActionClick={handleShowcaseAction} hideCrestBanner={false} />
 
-      {/* 3. Dedicated Citizen Menu Navigation Section (Mobile-Friendly & High Legibility) */}
-      <div className="bg-white border border-slate-200/90 rounded-3xl p-2 sm:p-3 shadow-md">
-        
-        {/* Header Label */}
-        <div className="px-3 pt-2 pb-2 flex items-center justify-between border-b border-slate-100 mb-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
-            <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight">
-              {language === 'or'
-                ? 'ନାଗରିକ ମୁଖ୍ୟ ମେନୁ (Citizen Service Menu)'
-                : language === 'hi'
-                ? 'नागरिक मुख्य सेवा मेन्यू (Citizen Services Menu)'
-                : 'Citizen Services Menu'}
-            </h3>
+      {/* ── WELCOME STRIP + QUICK ACTION TILES ── */}
+      <div className="space-y-4">
+
+        {/* Beneficiary Welcome Banner */}
+        <div className="bg-gradient-to-r from-orange-700 to-amber-600 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg relative overflow-hidden">
+          {/* subtle bg watermark */}
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
+            <OdishaLogo size="xl" className="w-28 h-28" />
           </div>
-          <span className="text-[11px] font-bold text-slate-500">
-            {language === 'or'
-              ? 'ଆବଶ୍ୟକ ବିଭାଗ ଚୟନ କରନ୍ତୁ'
-              : language === 'hi'
-              ? 'आवश्यक अनुभाग का चयन करें'
-              : 'Select a section below'}
-          </span>
+          <div className="flex items-center gap-3 z-10">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-white text-xl font-black shadow-md shrink-0">
+              {currentCitizen.displayName.charAt(0)}
+            </div>
+            <div>
+              <p className="text-[11px] font-bold text-orange-100 uppercase tracking-wider">
+                {language === 'or' ? 'ସ୍ୱାଗତ, ହିତାଧିକାରୀ' : language === 'hi' ? 'स्वागत है, लाभार्थी' : 'Welcome, Beneficiary'}
+              </p>
+              <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
+                {language === 'or' ? currentCitizen.displayNameOdia ?? currentCitizen.displayName : currentCitizen.displayName}
+              </h3>
+              <p className="text-xs text-orange-100 font-medium mt-0.5">
+                {currentCitizen.village}, {currentCitizen.block}, {currentCitizen.district}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 z-10">
+            <span className="flex items-center gap-1.5 bg-white/20 border border-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+              {language === 'or' ? 'ଯାଞ୍ଚ ହୋଇଛି' : language === 'hi' ? 'सत्यापित' : 'Verified ID'}
+            </span>
+            <span className="flex items-center gap-1.5 bg-white/20 border border-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-200" />
+              {currentCitizen.schemesEnrolled.length} {language === 'or' ? 'ଯୋଜନା' : language === 'hi' ? 'योजनाएं' : 'Schemes'}
+            </span>
+            <button
+              onClick={() => setIsAssistantOpen(true)}
+              className="flex items-center gap-1.5 bg-white text-orange-700 text-[11px] font-extrabold px-3 py-1.5 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer shadow-sm"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {language === 'or' ? 'AI ସହାୟତା' : language === 'hi' ? 'AI सहायता' : 'Ask AI'}
+            </button>
+          </div>
         </div>
 
-        {/* Menu Buttons Grid / Scrollable */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
-          {menuTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = citizenActiveTab === tab.id;
-
+        {/* Quick-Action 6-tile Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            {
+              tab: 'profile' as const,
+              icon: User,
+              iconBg: 'bg-violet-50 border-violet-200',
+              iconColor: 'text-violet-600',
+              activeBg: 'bg-violet-600 border-violet-600',
+              label: language === 'or' ? 'ପ୍ରୋଫାଇଲ୍' : language === 'hi' ? 'प्रोफ़ाइल' : 'My Profile',
+              sub: language === 'or' ? 'ଡିଜିଟାଲ ID' : language === 'hi' ? 'डिजिटल आईडी' : 'Golden ID',
+            },
+            {
+              tab: 'details' as const,
+              icon: Users,
+              iconBg: 'bg-sky-50 border-sky-200',
+              iconColor: 'text-sky-600',
+              activeBg: 'bg-sky-600 border-sky-600',
+              label: language === 'or' ? 'ପରିବାର' : language === 'hi' ? 'परिवार' : 'Household',
+              sub: language === 'or' ? 'ସଦସ୍ୟ ଓ ଶିଶୁ' : language === 'hi' ? 'सदस्य' : 'Family',
+            },
+            {
+              tab: 'dbt' as const,
+              icon: CreditCard,
+              iconBg: 'bg-emerald-50 border-emerald-200',
+              iconColor: 'text-emerald-600',
+              activeBg: 'bg-emerald-600 border-emerald-600',
+              label: language === 'or' ? 'DBT ପାଉଣା' : language === 'hi' ? 'DBT भुगतान' : 'DBT Payments',
+              sub: '₹17,500',
+            },
+            {
+              tab: 'schemes' as const,
+              icon: BookOpen,
+              iconBg: 'bg-amber-50 border-amber-200',
+              iconColor: 'text-amber-600',
+              activeBg: 'bg-amber-600 border-amber-600',
+              label: language === 'or' ? 'ଯୋଜନା' : language === 'hi' ? 'योजनाएं' : 'Schemes',
+              sub: language === 'or' ? '୯ ଯୋଜନା' : language === 'hi' ? '९ योजनाएं' : '9 Schemes',
+            },
+            {
+              tab: 'grievances' as const,
+              icon: MessageSquarePlus,
+              iconBg: 'bg-rose-50 border-rose-200',
+              iconColor: 'text-rose-600',
+              activeBg: 'bg-rose-600 border-rose-600',
+              label: language === 'or' ? 'ଅଭିଯୋଗ' : language === 'hi' ? 'शिकायत' : 'Grievance',
+              sub: language === 'or' ? '7-ଦିନ SLA' : language === 'hi' ? '७-दिन SLA' : '7-Day SLA',
+            },
+            {
+              tab: 'faqs' as const,
+              icon: Activity,
+              iconBg: 'bg-indigo-50 border-indigo-200',
+              iconColor: 'text-indigo-600',
+              activeBg: 'bg-indigo-600 border-indigo-600',
+              label: language === 'or' ? 'FAQs' : language === 'hi' ? 'सहायता' : 'FAQs & Help',
+              sub: language === 'or' ? 'ସାଧାରଣ ପ୍ରଶ୍ନ' : language === 'hi' ? 'सामान्य प्रश्न' : 'Guidance',
+            },
+          ].map(({ tab, icon: Icon, iconBg, iconColor, activeBg, label, sub }) => {
+            const isActive = citizenActiveTab === tab;
             return (
               <button
-                key={tab.id}
-                id={`citizen-menu-tab-${tab.id}`}
-                onClick={() => setCitizenActiveTab(tab.id)}
-                className={`relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl text-left transition-all duration-200 cursor-pointer border ${
+                key={tab}
+                onClick={() => setCitizenActiveTab(tab)}
+                className={`flex flex-col items-start gap-2.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
                   isActive
-                    ? 'bg-gradient-to-br from-orange-600 to-amber-600 text-white shadow-md border-orange-600 scale-[1.02]'
-                    : 'bg-slate-50/80 hover:bg-slate-100 text-slate-800 border-slate-200 hover:border-slate-300'
+                    ? `${activeBg} text-white`
+                    : 'bg-white border-slate-200 hover:border-slate-300'
                 }`}
               >
-                {/* Top Row: Icon + Badge */}
-                <div className="flex items-center justify-between w-full mb-2">
-                  <div
-                    className={`p-2 rounded-xl transition-colors ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-white text-orange-600 shadow-2xs border border-slate-200'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                  <span
-                    className={`text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
-                      isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
+                <div className={`p-2 rounded-xl border ${isActive ? 'bg-white/20 border-white/30' : `${iconBg}`}`}>
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-white' : iconColor}`} />
                 </div>
-
-                {/* Bottom Row: Title & Subtitle */}
-                <div>
-                  <h4 className={`text-xs sm:text-sm font-extrabold leading-tight ${isActive ? 'text-white' : 'text-slate-900'}`}>
-                    {tab.label}
-                  </h4>
-                  <p className={`text-[10px] sm:text-[11px] mt-0.5 font-medium line-clamp-1 ${isActive ? 'text-orange-100' : 'text-slate-500'}`}>
-                    {tab.sublabel}
-                  </p>
+                <div className="text-left">
+                  <p className={`text-xs font-extrabold leading-tight ${isActive ? 'text-white' : 'text-slate-900'}`}>{label}</p>
+                  <p className={`text-[10px] font-medium mt-0.5 ${isActive ? 'text-white/75' : 'text-slate-500'}`}>{sub}</p>
                 </div>
               </button>
             );
           })}
         </div>
+
       </div>
 
-      {/* ========================================================================= */}
-      {/* 4. ACTIVE MENU SECTION CONTENT                                            */}
-      {/* ========================================================================= */}
+      {/* 3. ACTIVE MENU SECTION CONTENT */}
+      <div ref={contentRef}>
 
       {/* ------------------------------------------------------------------------- */}
       {/* SECTION 1: 👤 CITIZEN PROFILE & DIGITAL IDENTITY CARD                      */}
@@ -1033,6 +988,8 @@ export const CitizenPortal: React.FC = () => {
       {isEligibilityOpen && (
         <EligibilityCheckerModal onClose={() => setIsEligibilityOpen(false)} />
       )}
+
+      </div>{/* end contentRef wrapper */}
 
     </div>
   );

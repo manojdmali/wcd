@@ -15,8 +15,8 @@ interface AppContextType {
   setLanguage: (lang: SupportedLanguage) => void;
   portalSection: 'citizen' | 'admin';
   setPortalSection: (sec: 'citizen' | 'admin') => void;
-  fontSize: 'normal' | 'large' | 'larger';
-  setFontSize: (size: 'normal' | 'large' | 'larger') => void;
+  fontSize: 'sm' | 'md' | 'lg';
+  setFontSize: (size: 'sm' | 'md' | 'lg') => void;
   highContrast: boolean;
   setHighContrast: (hc: boolean | ((prev: boolean) => boolean)) => void;
   activeModule: string;
@@ -30,6 +30,8 @@ interface AppContextType {
   currentHousehold: Household;
   citizenActiveTab: 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs';
   setCitizenActiveTab: (tab: 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs') => void;
+  isAdminAuthenticated: boolean;
+  setIsAdminAuthenticated: (v: boolean) => void;
   toasts: Toast[];
   addToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   removeToast: (id: string) => void;
@@ -41,14 +43,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [role, setRole] = useState<Role>('citizen');
   const [language, setLanguage] = useState<SupportedLanguage>('en');
   const [portalSection, setPortalSection] = useState<'citizen' | 'admin'>('citizen');
-  const [fontSize, setFontSize] = useState<'normal' | 'large' | 'larger'>('normal');
+  const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [highContrast, setHighContrast] = useState<boolean>(false);
   const [activeModule, setActiveModule] = useState<string>('citizen');
   const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(false);
   const [isOffline, setIsOffline] = useState<boolean>(false);
   const [currentCitizen, setCurrentCitizen] = useState<Person>(SYNTHETIC_CITIZENS[0]);
   const [currentHousehold] = useState<Household>(SYNTHETIC_HOUSEHOLD);
-  const [citizenActiveTab, setCitizenActiveTab] = useState<'profile' | 'details' | 'dbt' | 'schemes' | 'grievances'>('profile');
+  const [citizenActiveTab, setCitizenActiveTab] = useState<'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs'>('profile');
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = (
@@ -90,6 +93,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         currentHousehold,
         citizenActiveTab,
         setCitizenActiveTab,
+        isAdminAuthenticated,
+        setIsAdminAuthenticated,
         toasts,
         addToast,
         removeToast,

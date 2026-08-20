@@ -32,7 +32,8 @@ import {
   Lock,
   Calculator,
   Search,
-  Languages
+  Languages,
+  LogOut
 } from 'lucide-react';
 import { Role } from '../../types';
 import { OdishaLogo } from '../common/OdishaLogo';
@@ -48,6 +49,8 @@ export const Navbar: React.FC = () => {
     setLanguage,
     portalSection,
     setPortalSection,
+    isAdminAuthenticated,
+    setIsAdminAuthenticated,
     fontSize,
     setFontSize,
     highContrast,
@@ -224,7 +227,7 @@ export const Navbar: React.FC = () => {
   const handleCitizenMenuClick = (item: typeof citizenMenuItems[0]) => {
     setActiveModule(item.moduleId);
     if (item.moduleId === 'citizen') {
-      setCitizenActiveTab(item.tabId);
+      setCitizenActiveTab(item.tabId as 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs');
     }
     setMobileMenuOpen(false);
   };
@@ -406,7 +409,8 @@ export const Navbar: React.FC = () => {
                   setPortalSection('admin');
                   if (activeModule === 'citizen') setActiveModule('nirdhara');
                   if (role === 'citizen') setRole('state_officer');
-                  addToast('Switched to Admin Command', 'info');
+                  if (!isAdminAuthenticated) addToast('Please log in to access Admin Portal', 'info');
+                  else addToast('Admin Command Active', 'info');
                 }}
                 className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   portalSection === 'admin'
@@ -449,14 +453,14 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* ========================================================================= */}
-        {/* PROPER MENU BAR (Desktop Responsive Navigation Strip)                    */}
+        {/* MENU BAR — wrapping pill grid, never overflows                          */}
         {/* ========================================================================= */}
-        <nav className="bg-slate-50 border-t border-slate-200 px-3 sm:px-6">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 py-1.5 overflow-x-auto scrollbar-none">
-            
-            {/* Citizen Menu Links */}
+        <nav className="bg-slate-50 border-t border-slate-200 px-3 sm:px-6 py-2">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+
+            {/* ── CITIZEN NAV ── */}
             {portalSection === 'citizen' ? (
-              <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+              <div className="flex flex-wrap gap-1.5">
                 {citizenMenuItems.map((item) => {
                   const Icon = item.icon;
                   const isActive =
@@ -467,28 +471,25 @@ export const Navbar: React.FC = () => {
                     <button
                       key={item.id}
                       onClick={() => handleCitizenMenuClick(item)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                      title={item.desc}
+                      className={`group relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                         isActive
-                          ? 'bg-orange-600 text-white shadow-xs'
-                          : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/70'
+                          ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                      <span>{item.label}</span>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono hidden sm:inline ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-orange-500'}`} />
+                      <span className="whitespace-nowrap">{item.label}</span>
+                      {isActive && (
+                        <span className="ml-0.5 w-1.5 h-1.5 rounded-full bg-white/70 shrink-0" />
+                      )}
                     </button>
                   );
                 })}
               </div>
             ) : (
-              // Admin Departmental Navigation
-              <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+              /* ── ADMIN NAV ── */
+              <div className="flex flex-wrap gap-1.5">
                 {adminNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeModule === item.id;
@@ -496,45 +497,63 @@ export const Navbar: React.FC = () => {
                     <button
                       key={item.id}
                       onClick={() => setActiveModule(item.id)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                      title={item.label}
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                         isActive
-                          ? 'bg-slate-900 text-amber-400 shadow-xs border border-slate-800'
-                          : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/70'
+                          ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-sm'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-100'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-400' : 'text-slate-500'}`} />
-                      <span>{item.label}</span>
-                      <span className="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-mono hidden sm:inline">
-                        {item.badge}
-                      </span>
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-500'}`} />
+                      <span className="whitespace-nowrap">{item.badge}</span>
                     </button>
                   );
                 })}
               </div>
             )}
 
-            {/* Right Status Badge / Role Switcher */}
+            {/* Right: beneficiary pill (citizen) or role picker / logout (admin) */}
             {portalSection === 'citizen' ? (
-              <div className="hidden lg:flex items-center gap-2 shrink-0 text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>
+              <div className="hidden lg:flex items-center gap-1.5 shrink-0 text-xs font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span className="whitespace-nowrap">
                   {language === 'or' ? 'ହିତାଧିକାରୀ: ' : language === 'hi' ? 'लाभार्थी: ' : 'Beneficiary: '}
-                  <strong className="text-slate-900">Smt. Binapani Das (Mayurbhanj)</strong>
+                  <strong className="text-slate-900">Smt. Binapani Das</strong>
                 </span>
               </div>
+            ) : isAdminAuthenticated ? (
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden lg:flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300">
+                  <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="whitespace-nowrap">{role.replace('_', ' ').toUpperCase()}</span>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsAdminAuthenticated(false);
+                    setPortalSection('citizen');
+                    setRole('citizen');
+                    setActiveModule('citizen');
+                    addToast('Logged out of Admin Portal', 'info');
+                  }}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all cursor-pointer"
+                  title="Log out of admin"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Log Out</span>
+                </button>
+              </div>
             ) : (
-              <div className="flex items-center gap-2 shrink-0 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs shadow-2xs">
-                <UserCheck className="w-3.5 h-3.5 text-orange-600" />
-                <span className="text-slate-500 font-semibold hidden xl:inline">Role:</span>
+              <div className="flex items-center gap-2 shrink-0 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs shadow-xs">
+                <UserCheck className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                 <select
                   value={role}
                   onChange={(e) => handleRoleChange(e.target.value as Role)}
                   className="bg-transparent text-slate-900 font-bold focus:outline-none cursor-pointer text-xs"
                 >
-                  <option value="state_officer">State Secretary / WCD Admin</option>
-                  <option value="collector">District Collector (Mayurbhanj)</option>
-                  <option value="supervisor">Supervisor / CDPO (Baripada)</option>
-                  <option value="anganwadi_worker">Anganwadi Worker (SATHI)</option>
+                  <option value="state_officer">State Secretary</option>
+                  <option value="collector">District Collector</option>
+                  <option value="supervisor">Supervisor / CDPO</option>
+                  <option value="anganwadi_worker">Anganwadi Worker</option>
                 </select>
               </div>
             )}

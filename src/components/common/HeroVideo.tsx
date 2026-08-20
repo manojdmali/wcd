@@ -70,8 +70,8 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ className = '' }) => {
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         >
-          <source src="/hero.mp4" type="video/mp4" />
-          <source src="/hero-video.mp4" type="video/mp4" />
+          <source src="./hero.mp4" type="video/mp4" />
+          <source src="./hero-video.mp4" type="video/mp4" />
           Your browser does not support HTML5 video playback.
         </video>
 

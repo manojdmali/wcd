@@ -12,39 +12,114 @@ import { IntegrationTower } from './components/modules/IntegrationTower';
 import { SchemesCatalog } from './components/modules/SchemesCatalog';
 import { PublicDashboard } from './components/modules/PublicDashboard';
 import { SuchetaSahayakModal } from './components/ai/SuchetaSahayakModal';
+import { AdminLoginScreen } from './components/admin/AdminLoginScreen';
+import { AdminDashboard } from './components/admin/AdminDashboard';
 import { OdishaLogo } from './components/common/OdishaLogo';
-import { Sparkles, Mic, Volume2, ShieldCheck, Heart, ExternalLink, X } from 'lucide-react';
+import { Sparkles, Mic, X } from 'lucide-react';
 
 function MainContent() {
-  const { activeModule, setIsAssistantOpen, toasts, removeToast, language } = useApp();
+  const {
+    activeModule,
+    portalSection,
+    isAdminAuthenticated,
+    setIsAssistantOpen,
+    toasts,
+    removeToast,
+    language,
+    fontSize,
+    highContrast,
+  } = useApp();
+
+  // Apply font size and high-contrast to document root
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('font-sm', 'font-md', 'font-lg');
+    root.classList.add(`font-${fontSize}`);
+  }, [fontSize]);
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('high-contrast', highContrast);
+  }, [highContrast]);
 
   const renderActiveModule = () => {
     switch (activeModule) {
-      case 'citizen':
-        return <CitizenPortal />;
-      case 'nirdhara':
-        return <NirdharaModule />;
-      case 'sathi':
-        return <SathiModule />;
-      case 'drusti':
-        return <DrustiModule />;
-      case 'prahari':
-        return <PrahariModule />;
-      case 'rakhya':
-        return <RakhyaModule />;
-      case 'pravaha':
-        return <PravahaModule />;
-      case 'schemes':
-        return <SchemesCatalog />;
-      case 'integrations':
-        return <IntegrationTower />;
-      case 'transparency':
-        return <PublicDashboard />;
-      default:
-        return <CitizenPortal />;
+      case 'citizen':    return <CitizenPortal />;
+      case 'dashboard':  return null;
+      case 'nirdhara':   return <NirdharaModule />;
+      case 'sathi':      return <SathiModule />;
+      case 'drusti':     return <DrustiModule />;
+      case 'prahari':    return <PrahariModule />;
+      case 'rakhya':     return <RakhyaModule />;
+      case 'pravaha':    return <PravahaModule />;
+      case 'schemes':    return <SchemesCatalog />;
+      case 'integrations': return <IntegrationTower />;
+      case 'transparency': return <PublicDashboard />;
+      default:           return <CitizenPortal />;
     }
   };
 
+  // ── Admin: show login screen if not yet authenticated ─────────────────────
+  if (portalSection === 'admin' && !isAdminAuthenticated) {
+    return (
+      <>
+        <AdminLoginScreen />
+        {/* Toasts still work on the login screen */}
+        <div className="fixed bottom-6 left-6 z-50 space-y-2 max-w-sm pointer-events-none">
+          {toasts.map(toast => (
+            <div
+              key={toast.id}
+              className={`pointer-events-auto p-3.5 rounded-2xl text-xs font-semibold shadow-lg border flex items-center justify-between gap-3 animate-in slide-in-from-bottom duration-200 ${
+                toast.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : toast.type === 'warning' ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : toast.type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : 'bg-white border-slate-300 text-slate-800'
+              }`}
+            >
+              <span>{toast.message}</span>
+              <button onClick={() => removeToast(toast.id)} className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  // ── Admin: authenticated — light shell with sidebar dashboard ────────────
+  if (portalSection === 'admin' && isAdminAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-orange-500 selection:text-white antialiased">
+        <AdminDashboard>
+          {renderActiveModule()}
+        </AdminDashboard>
+
+        <SuchetaSahayakModal />
+
+        {/* Toasts — light style for admin */}
+        <div className="fixed bottom-6 left-6 z-50 space-y-2 max-w-sm pointer-events-none">
+          {toasts.map(toast => (
+            <div
+              key={toast.id}
+              className={`pointer-events-auto p-3.5 rounded-2xl text-xs font-semibold shadow-lg border flex items-center justify-between gap-3 animate-in slide-in-from-bottom duration-200 ${
+                toast.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : toast.type === 'warning' ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : toast.type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : 'bg-white border-slate-200 text-slate-800'
+              }`}
+            >
+              <span>{toast.message}</span>
+              <button onClick={() => removeToast(toast.id)} className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Citizen portal ─────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-slate-50/60 text-slate-800 flex flex-col selection:bg-orange-500 selection:text-white antialiased">
       <Navbar />
