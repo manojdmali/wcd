@@ -45,6 +45,7 @@ function MainContent() {
     switch (activeModule) {
       case 'citizen':    return <CitizenPortal />;
       case 'dashboard':  return null;
+      case 'citizens':   return null;
       case 'nirdhara':   return <NirdharaModule />;
       case 'sathi':      return <SathiModule />;
       case 'drusti':     return <DrustiModule />;

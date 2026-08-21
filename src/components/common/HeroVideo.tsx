@@ -76,7 +76,7 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ className = '' }) => {
         </video>
 
         {/* Minimalist Floating Controls on Hover */}
-        <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2 bg-slate-950/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
+        <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2 bg-slate-950/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 shadow-lg transition-opacity duration-300">
           <button
             onClick={togglePlay}
             className="p-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/20 transition-colors"

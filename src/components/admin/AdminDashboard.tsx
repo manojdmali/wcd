@@ -144,6 +144,7 @@ export const AdminDashboard: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [selectedCitizenId, setSelectedCitizenId] = useState<string | null>(null);
 
   const handleLogout = () => {
     setIsAdminAuthenticated(false);
@@ -155,6 +156,7 @@ export const AdminDashboard: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const handleModuleClick = (module: string) => {
     setActiveModule(module);
+    setSelectedCitizenId(null);
     setMobileSidebarOpen(false);
   };
 
@@ -360,7 +362,20 @@ export const AdminDashboard: React.FC<{ children: React.ReactNode }> = ({ childr
 
         {/* Module content */}
         <main className="flex-1 p-4 sm:p-6 overflow-auto">
-          {activeModule === 'dashboard' ? <AdminHomeDashboard /> : children}
+          {activeModule === 'dashboard' ? (
+            <AdminHomeDashboard />
+          ) : activeModule === 'citizens' ? (
+            selectedCitizenId ? (
+              <AdminCitizenDetail
+                citizenId={selectedCitizenId}
+                onBack={() => setSelectedCitizenId(null)}
+              />
+            ) : (
+              <AdminCitizenList onSelectCitizen={(id) => setSelectedCitizenId(id)} />
+            )
+          ) : (
+            children
+          )}
         </main>
 
         {/* Footer */}
