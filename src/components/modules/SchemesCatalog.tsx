@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { BookOpen, ExternalLink, Sparkles, CheckCircle2, Search, ArrowRight, ShieldCheck } from 'lucide-react';
+import { OdishaLogo } from '../common/OdishaLogo';
 import { ODISHA_SCHEMES } from '../../data/mockData';
 
 export const SchemesCatalog: React.FC = () => {
@@ -23,8 +24,9 @@ export const SchemesCatalog: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-md text-slate-900">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm shrink-0">
-              <BookOpen className="w-7 h-7" />
+            <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center shadow-sm shrink-0 relative">
+              <OdishaLogo size="md" className="w-10 h-10" />
+              <span className="absolute -bottom-1 -right-1 bg-orange-600 rounded-full p-0.5"><BookOpen className="w-3 h-3 text-white" /></span>
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">

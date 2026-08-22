@@ -11,27 +11,7 @@ export async function askSuchetaAssistant(
   language: 'en' | 'or' | 'hi' = 'en',
   citizenContext?: any
 ): Promise<ChatResponse> {
-  try {
-    const response = await fetch('/api/gemini/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        language,
-        citizenContext,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server returned ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.warn('Backend chat API failed, using client RAG knowledge base fallback:', error);
-    return fallbackLocalRAG(message, language, citizenContext);
-  }
+  return fallbackLocalRAG(message, language, citizenContext);
 }
 
 export async function screenPotentialEligibility(profile: {
@@ -44,21 +24,7 @@ export async function screenPotentialEligibility(profile: {
   shgMember: boolean;
   hasLandlessStatus: boolean;
 }) {
-  try {
-    const response = await fetch('/api/gemini/potential-eligibility', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(profile),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server returned ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.warn('API fallback for eligibility screening:', error);
-    return {
+  return {
       success: true,
       timestamp: new Date().toISOString(),
       evaluationSummary: 'Evaluated core schemes with local logic.',
@@ -85,7 +51,6 @@ export async function screenPotentialEligibility(profile: {
         }
       ]
     };
-  }
 }
 
 function fallbackLocalRAG(query: string, language: string, context?: any): ChatResponse {

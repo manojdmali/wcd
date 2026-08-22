@@ -281,15 +281,25 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
+    const distPath = path.join(process.cwd(), "dist/public");
+    // Serve static assets under /wcd
+    app.use("/wcd", express.static(distPath));
+    // For any /wcd/* route that isn't an API or asset, serve index.html (SPA fallback)
+    app.get("/wcd", (req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
+    });
+    app.get("/wcd/*", (req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
+    });
+    // Root redirect to /wcd/
+    app.get("/", (req, res) => {
+      res.redirect(301, "/wcd/");
     });
   }
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`SUCHETA Odisha Unified Server running on http://0.0.0.0:${PORT}`);
+    console.log(`App available at: https://dev.famrut.com/wcd`);
   });
 }
 

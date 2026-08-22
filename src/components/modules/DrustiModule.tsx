@@ -15,6 +15,7 @@ import {
   Compass
 } from 'lucide-react';
 import { ODISHA_DISTRICTS } from '../../data/mockData';
+import { OdishaLogo } from '../common/OdishaLogo';
 
 export const DrustiModule: React.FC = () => {
   const { language, addToast } = useApp();
@@ -35,8 +36,9 @@ export const DrustiModule: React.FC = () => {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-md text-slate-900">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600 shadow-sm shrink-0">
-              <Eye className="w-7 h-7" />
+            <div className="w-14 h-14 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center shadow-sm shrink-0 relative">
+              <OdishaLogo size="md" className="w-10 h-10" />
+              <span className="absolute -bottom-1 -right-1 bg-purple-600 rounded-full p-0.5"><Eye className="w-3 h-3 text-white" /></span>
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">

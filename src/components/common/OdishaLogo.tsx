@@ -13,7 +13,7 @@ const sizeClasses = {
   xl: 'w-18 h-18',
 };
 
-const PRIMARY_LOGO_URL = 'https://wcd.odisha.gov.in/themes/swfthree/images/logo-odisha.png';
+const PRIMARY_LOGO_URL = '/wcd/logo-odisha.png';
 const LOCAL_LOGO_PATH = '/logo-odisha.png';
 
 export const OdishaLogo: React.FC<OdishaLogoProps> = ({

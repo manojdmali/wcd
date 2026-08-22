@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { LayoutDashboard, Award, TrendingUp, Users, ShieldCheck, CheckCircle2, FileCheck } from 'lucide-react';
+import { OdishaLogo } from '../common/OdishaLogo';
 
 export const PublicDashboard: React.FC = () => {
   const { language } = useApp();
@@ -10,9 +11,10 @@ export const PublicDashboard: React.FC = () => {
       {/* Header */}
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-md text-slate-900">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm shrink-0">
-            <LayoutDashboard className="w-7 h-7" />
-          </div>
+          <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center shadow-sm shrink-0 relative">
+              <OdishaLogo size="md" className="w-10 h-10" />
+              <span className="absolute -bottom-1 -right-1 bg-orange-600 rounded-full p-0.5"><LayoutDashboard className="w-3 h-3 text-white" /></span>
+            </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Odisha WCD & Mission Shakti Public Transparency Portal
