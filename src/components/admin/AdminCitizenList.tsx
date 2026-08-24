@@ -3,9 +3,8 @@ import { useApp } from '../../context/AppContext';
 import { SYNTHETIC_CITIZENS } from '../../data/mockData';
 import { Person } from '../../types';
 import {
-  Search, Filter, Users, Baby, HeartHandshake, User,
-  ShieldCheck, AlertTriangle, MapPin, ChevronRight,
-  CheckCircle2, Clock, Activity, X,
+  Search, Filter, Users, MapPin, ChevronRight,
+  X, LayoutGrid, List, Eye,
 } from 'lucide-react';
 
 // ─── Extended synthetic citizen roster ──────────────────────────────────────
@@ -147,6 +146,7 @@ export const AdminCitizenList: React.FC<Props> = ({ onSelectCitizen }) => {
   const [filterStage, setFilterStage] = useState<string>('all');
   const [filterDistrict, setFilterDistrict] = useState<string>('all');
   const [filterVerif, setFilterVerif] = useState<string>('all');
+  const [viewMode, setViewMode] = useState<'card' | 'list'>('list');
 
   const districts = useMemo(() => [...new Set(EXTENDED_CITIZENS.map(c => c.district))].sort(), []);
 
@@ -171,7 +171,7 @@ export const AdminCitizenList: React.FC<Props> = ({ onSelectCitizen }) => {
         <div>
           <h2 className="text-lg font-black text-slate-900">Citizen Registry</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            {filtered.length} of {EXTENDED_CITIZENS.length} records shown · NIRDHARA Golden Records
+            NIRDHARA Golden Records
           </p>
         </div>
         <span className="flex items-center gap-1.5 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1.5 rounded-xl w-fit">
@@ -232,13 +232,127 @@ export const AdminCitizenList: React.FC<Props> = ({ onSelectCitizen }) => {
         </div>
       </div>
 
-      {/* Citizen cards grid */}
+      {/* View toggle */}
+      <div className="flex items-center justify-end gap-2">
+        <span className="text-xs text-slate-400 font-medium">{filtered.length} records</span>
+        <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-xs">
+          <button
+            onClick={() => setViewMode('list')}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              viewMode === 'list' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <List className="w-3.5 h-3.5" />
+            <span>List</span>
+          </button>
+          <button
+            onClick={() => setViewMode('card')}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              viewMode === 'card' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>Cards</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Results */}
       {filtered.length === 0 ? (
         <div className="text-center py-16 text-slate-400">
           <Users className="w-10 h-10 mx-auto mb-3 opacity-40" />
           <p className="text-sm font-semibold">No citizens match your search</p>
         </div>
+      ) : viewMode === 'list' ? (
+
+        /* ── LIST VIEW ── */
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+          {/* Table header */}
+          <div className="hidden sm:grid grid-cols-[2fr_1fr_1.2fr_1fr_1fr_auto] gap-3 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <span>Beneficiary</span>
+            <span>Life Stage</span>
+            <span>Location</span>
+            <span>Schemes</span>
+            <span>Verification</span>
+            <span></span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {filtered.map(c => {
+              const stageColor = STAGE_COLOR[c.lifeCycleStage] ?? 'bg-slate-100 text-slate-600 border-slate-200';
+              const verifColor = VERIF_COLOR[c.verificationLevel] ?? '';
+              const nutritionFlag = c.nutritionStatus?.category === 'SAM' || c.nutritionStatus?.category === 'MAM';
+
+              return (
+                <div
+                  key={c.id}
+                  className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1.2fr_1fr_1fr_auto] gap-2 sm:gap-3 items-center px-4 py-3 hover:bg-orange-50/40 transition-colors"
+                >
+                  {/* Name + ID */}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-black text-sm shrink-0">
+                      {c.displayName.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-slate-900 truncate">{c.displayName}</p>
+                      <p className="text-[10px] text-slate-400 font-mono">{c.id}</p>
+                    </div>
+                  </div>
+
+                  {/* Life stage */}
+                  <div className="flex flex-wrap gap-1">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${stageColor}`}>
+                      {STAGE_LABEL[c.lifeCycleStage]}
+                    </span>
+                    {c.maternalStatus?.isPregnant && (
+                      <span className="text-[10px] font-bold bg-rose-50 border border-rose-200 text-rose-700 px-1.5 py-0.5 rounded-full">
+                        {c.maternalStatus.gestationalWeeks}w
+                      </span>
+                    )}
+                    {nutritionFlag && (
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${
+                        c.nutritionStatus!.category === 'SAM' ? 'bg-rose-100 border-rose-200 text-rose-700' : 'bg-amber-100 border-amber-200 text-amber-700'
+                      }`}>{c.nutritionStatus!.category}</span>
+                    )}
+                  </div>
+
+                  {/* Location */}
+                  <div className="flex items-center gap-1 text-xs text-slate-500 min-w-0">
+                    <MapPin className="w-3 h-3 shrink-0 text-slate-400" />
+                    <span className="truncate">{c.district}, {c.block}</span>
+                  </div>
+
+                  {/* Schemes count */}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-lg">
+                      {c.schemesEnrolled.length} scheme{c.schemesEnrolled.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+
+                  {/* Verification */}
+                  <div>
+                    <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${verifColor}`}>
+                      {c.verificationLevel === 'verified' ? '✓ Verified' : c.verificationLevel === 'partial' ? '⚡ Partial' : '✗ Unverified'}
+                    </span>
+                  </div>
+
+                  {/* View button */}
+                  <button
+                    onClick={() => onSelectCitizen(c.id)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
       ) : (
+
+        /* ── CARD VIEW ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(c => {
             const stageColor = STAGE_COLOR[c.lifeCycleStage] ?? 'bg-slate-100 text-slate-600 border-slate-200';
@@ -246,77 +360,74 @@ export const AdminCitizenList: React.FC<Props> = ({ onSelectCitizen }) => {
             const nutritionFlag = c.nutritionStatus?.category === 'SAM' || c.nutritionStatus?.category === 'MAM';
 
             return (
-              <button
+              <div
                 key={c.id}
-                onClick={() => onSelectCitizen(c.id)}
-                className="group text-left bg-white border border-slate-200 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-orange-300 hover:-translate-y-0.5 transition-all cursor-pointer"
+                className="group text-left bg-white border border-slate-200 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-orange-300 transition-all"
               >
-                {/* Top row: avatar + name + verification */}
+                {/* Top row */}
                 <div className="flex items-start gap-3 mb-3">
                   <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-black text-base shrink-0 shadow-sm">
                     {c.displayName.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-1.5">
-                      <h3 className="text-sm font-extrabold text-slate-900 leading-tight truncate pr-1">
-                        {c.displayName}
-                      </h3>
+                      <h3 className="text-sm font-extrabold text-slate-900 leading-tight truncate pr-1">{c.displayName}</h3>
                       <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border shrink-0 ${verifColor}`}>
-                        {c.verificationLevel === 'verified' ? '✓ Verified' : c.verificationLevel === 'partial' ? '⚡ Partial' : '✗ Unverified'}
+                        {c.verificationLevel === 'verified' ? '✓' : c.verificationLevel === 'partial' ? '⚡' : '✗'}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 font-mono mt-0.5">{c.id}</p>
+                    <p className="text-[10px] text-slate-400 font-mono mt-0.5">{c.id}</p>
                     <div className="flex items-center gap-1 mt-1 text-[10px] text-slate-400">
                       <MapPin className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{c.village}, {c.block}, {c.district}</span>
+                      <span className="truncate">{c.village}, {c.district}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Life stage + age */}
-                <div className="flex items-center gap-2 mb-3 flex-wrap">
+                {/* Stage + flags */}
+                <div className="flex items-center gap-1.5 mb-3 flex-wrap">
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${stageColor}`}>
                     {STAGE_LABEL[c.lifeCycleStage]}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-medium">{c.ageYears} yrs · {c.gender}</span>
+                  <span className="text-[10px] text-slate-400">{c.ageYears}y</span>
                   {c.maternalStatus?.isPregnant && (
                     <span className="text-[10px] font-bold bg-rose-50 border border-rose-200 text-rose-700 px-1.5 py-0.5 rounded-full">
-                      Pregnant {c.maternalStatus.gestationalWeeks}w
+                      {c.maternalStatus.gestationalWeeks}w
                     </span>
                   )}
                   {nutritionFlag && (
                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${
-                      c.nutritionStatus!.category === 'SAM'
-                        ? 'bg-rose-100 border-rose-200 text-rose-700'
-                        : 'bg-amber-100 border-amber-200 text-amber-700'
-                    }`}>
-                      {c.nutritionStatus!.category}
-                    </span>
+                      c.nutritionStatus!.category === 'SAM' ? 'bg-rose-100 border-rose-200 text-rose-700' : 'bg-amber-100 border-amber-200 text-amber-700'
+                    }`}>{c.nutritionStatus!.category}</span>
                   )}
                 </div>
 
                 {/* Scheme pills */}
-                <div className="flex items-center gap-1.5 flex-wrap mb-3">
-                  {c.schemesEnrolled.slice(0, 3).map(s => (
+                <div className="flex items-center gap-1 flex-wrap mb-3">
+                  {c.schemesEnrolled.slice(0, 2).map(s => (
                     <span key={s} className="text-[9px] font-bold bg-slate-100 border border-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">
-                      {s.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()).substring(0, 12)}
+                      {s.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()).substring(0, 10)}
                     </span>
                   ))}
-                  {c.schemesEnrolled.length > 3 && (
+                  {c.schemesEnrolled.length > 2 && (
                     <span className="text-[9px] font-bold bg-orange-100 border border-orange-200 text-orange-700 px-1.5 py-0.5 rounded-md">
-                      +{c.schemesEnrolled.length - 3} more
+                      +{c.schemesEnrolled.length - 2}
                     </span>
                   )}
                 </div>
 
-                {/* AWC + footer */}
+                {/* Footer */}
                 <div className="flex items-center justify-between pt-2.5 border-t border-slate-100">
-                  <span className="text-[10px] text-slate-500 truncate pr-2">{c.awcName}</span>
-                  <span className="flex items-center gap-1 text-[10px] font-bold text-orange-600 shrink-0 group-hover:gap-2 transition-all">
-                    View <ChevronRight className="w-3 h-3" />
-                  </span>
+                  <span className="text-[10px] text-slate-400 truncate pr-2">{c.block}, {c.district}</span>
+                  <button
+                    onClick={() => onSelectCitizen(c.id)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-orange-600 hover:bg-orange-500 text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer shrink-0"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>View</span>
+                  </button>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

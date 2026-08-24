@@ -7,7 +7,6 @@ import {
   AlertOctagon,
   EyeOff,
   Scale,
-  AlertTriangle
 } from 'lucide-react';
 import { MOCK_PROTECTION_CASES } from '../../data/mockData';
 import { ProtectionCase } from '../../types';
@@ -210,18 +209,6 @@ export const RakhyaModule: React.FC = () => {
                 </div>
                 <span className="text-[11px] text-slate-500 block mt-0.5">Active Notice</span>
               </div>
-            </div>
-
-            {/* Risk Signals */}
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-2">
-              <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-orange-600" />
-                <span>Multi-Source Case Observations</span>
-              </h5>
-
-              <p className="text-xs text-slate-700 leading-relaxed bg-white p-4 rounded-xl border border-slate-200 font-medium">
-                {selectedCase.notes}
-              </p>
             </div>
 
             {/* Unmask Audit History */}

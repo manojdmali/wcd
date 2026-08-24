@@ -4,6 +4,7 @@ import { OdishaLogo } from '../common/OdishaLogo';
 import { AdminHomeDashboard } from './AdminHomeDashboard';
 import { AdminCitizenList } from './AdminCitizenList';
 import { AdminCitizenDetail } from './AdminCitizenDetail';
+import { AdminAISearch } from './AdminAISearch';
 import {
   Shield,
   Layers,
@@ -27,6 +28,7 @@ import {
   Home,
   Bell,
   Settings,
+  Sparkles,
 } from 'lucide-react';
 
 // ─── Per-role metadata ────────────────────────────────────────────────────────
@@ -68,6 +70,7 @@ const ROLE_META: Record<string, RoleMeta> = {
       { label: 'Child Shield', module: 'rakhya', icon: Shield, badge: 'DPDP' },
       { label: 'Integrations', module: 'integrations', icon: Network, badge: 'APIs' },
       { label: 'Maturity Index', module: 'transparency', icon: LayoutDashboard, badge: 'SROI' },
+      { label: 'AI Search', module: 'ai-search', icon: Sparkles, badge: 'NEW' },
     ],
   },
   collector: {
@@ -91,6 +94,7 @@ const ROLE_META: Record<string, RoleMeta> = {
       { label: 'Nutrition AI', module: 'prahari', icon: Activity, badge: 'Alerts' },
       { label: 'DBT Payments', module: 'pravaha', icon: CreditCard, badge: 'PFMS' },
       { label: 'Public Data', module: 'transparency', icon: LayoutDashboard },
+      { label: 'AI Search', module: 'ai-search', icon: Sparkles, badge: 'NEW' },
     ],
   },
   supervisor: {
@@ -113,6 +117,7 @@ const ROLE_META: Record<string, RoleMeta> = {
       { label: 'SATHI Workers', module: 'sathi', icon: Smartphone, badge: 'Field' },
       { label: 'Child Protection', module: 'rakhya', icon: Shield, badge: 'DPDP' },
       { label: 'DBT Payments', module: 'pravaha', icon: CreditCard },
+      { label: 'AI Search', module: 'ai-search', icon: Sparkles, badge: 'NEW' },
     ],
   },
   anganwadi_worker: {
@@ -133,6 +138,7 @@ const ROLE_META: Record<string, RoleMeta> = {
       { label: 'Overview', module: 'dashboard', icon: Home },
       { label: 'SATHI Tasks', module: 'sathi', icon: Smartphone, badge: 'Today' },
       { label: 'Nutrition AI', module: 'prahari', icon: Activity, badge: 'Alerts' },
+      { label: 'AI Search', module: 'ai-search', icon: Sparkles, badge: 'NEW' },
     ],
   },
 };
@@ -373,6 +379,8 @@ export const AdminDashboard: React.FC<{ children: React.ReactNode }> = ({ childr
             ) : (
               <AdminCitizenList onSelectCitizen={(id) => setSelectedCitizenId(id)} />
             )
+          ) : activeModule === 'ai-search' ? (
+            <AdminAISearch />
           ) : (
             children
           )}

@@ -4,15 +4,11 @@ import {
   CreditCard,
   CheckCircle2,
   AlertCircle,
-  TrendingUp,
-  RotateCw,
   Clock,
-  ArrowRight,
   ShieldCheck,
   Building,
   DollarSign,
   FileSpreadsheet,
-  AlertTriangle
 } from 'lucide-react';
 import { MOCK_PAYMENTS } from '../../data/mockData';
 import { OdishaLogo } from '../common/OdishaLogo';
@@ -20,11 +16,7 @@ import { OdishaLogo } from '../common/OdishaLogo';
 export const PravahaModule: React.FC = () => {
   const { language, addToast } = useApp();
   const [payments, setPayments] = useState(MOCK_PAYMENTS);
-  const [activeTab, setActiveTab] = useState<'lifecycle' | 'npci' | 'recovery'>('lifecycle');
-
-  const handleRemediateNPCI = (sanctionNo: string) => {
-    addToast(`Sent SMS trigger & Anganwadi visit task for Aadhaar NPCI re-linking (${sanctionNo})`, 'success');
-  };
+  const [activeTab, setActiveTab] = useState<'lifecycle'>('lifecycle');
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
@@ -67,31 +59,7 @@ export const PravahaModule: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200 space-x-2 overflow-x-auto scrollbar-none">
-        {[
-          { id: 'lifecycle', label: 'Payment State Machine & Timeline', icon: Clock },
-          { id: 'npci', label: 'Proactive NPCI Inactive Remediation', icon: AlertTriangle },
-          { id: 'recovery', label: 'Leakage Prevention & Value Ledger', icon: TrendingUp },
-        ].map(tab => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-all cursor-pointer ${
-                active
-                  ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-xl'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              <Icon className={`w-4 h-4 ${active ? 'text-emerald-600' : 'text-slate-500'}`} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+
 
       {/* TAB CONTENT: Lifecycle & State Machine */}
       {activeTab === 'lifecycle' && (
@@ -155,80 +123,7 @@ export const PravahaModule: React.FC = () => {
         </div>
       )}
 
-      {/* TAB CONTENT: Proactive NPCI Inactive Remediation */}
-      {activeTab === 'npci' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-orange-600" />
-                <span>Proactive NPCI Aadhaar-Bank Mapping Remediation Queue</span>
-              </h4>
-              <p className="text-xs text-slate-500">
-                Fixing inactive bank mappings before payment bounce to eliminate citizen distress and exclusion.
-              </p>
-            </div>
-            <span className="text-xs font-mono font-bold bg-orange-100 text-orange-800 border border-orange-200 px-3 py-1 rounded-full">
-              1 Pending Action
-            </span>
-          </div>
 
-          <div className="p-5 bg-amber-50/60 rounded-2xl border border-amber-200 space-y-3.5">
-            <div className="flex items-start justify-between flex-wrap gap-2">
-              <div>
-                <h5 className="font-bold text-slate-900 text-sm">Smt. Binapani Das (MAMATA Installment #2 — ₹2,000)</h5>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Bank: State Bank of India • Account: <span className="font-mono text-slate-800 font-bold">••••4910</span>
-                </p>
-              </div>
-              <span className="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
-                NPCI Flag: Inactive / Re-eKYC Required
-              </span>
-            </div>
-
-            <p className="text-xs text-slate-700 leading-relaxed font-medium">
-              <strong>PRAVAHA Remediation:</strong> Automatically alerted Anganwadi Worker (Arati Behera) to assist citizen with biometric NPCI update at India Post Payments Bank (IPPB) Camp.
-            </p>
-
-            <div className="pt-2 flex justify-end">
-              <button
-                onClick={() => handleRemediateNPCI('OD-MAM-2026-009')}
-                className="px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-md cursor-pointer transition-colors"
-              >
-                <RotateCw className="w-4 h-4" />
-                <span>Trigger Remediation SMS & AWC Task</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB CONTENT: Recovery Ledger */}
-      {activeTab === 'recovery' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-5 shadow-sm">
-          <h4 className="text-base font-bold text-slate-900">Cost-Benefit & Value Recovery Summary</h4>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-              <span className="text-slate-500 font-semibold uppercase text-[10px]">Total 5-Year Investment</span>
-              <div className="text-2xl font-black text-slate-900 font-mono mt-1">₹67.40 Cr</div>
-              <span className="text-[11px] text-slate-500 block mt-1">NIRDHARA, SATHI, DRUSTI, PRAHARI, RAKHYA, PRAVAHA</span>
-            </div>
-
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-              <span className="text-slate-500 font-semibold uppercase text-[10px]">Annual Value Recovery</span>
-              <div className="text-2xl font-black text-emerald-700 font-mono mt-1">₹126.00 Cr / Yr</div>
-              <span className="text-[11px] text-emerald-700 font-semibold block mt-1">Eliminated ghost entries, duplicate DBT & NRC hospitalizations</span>
-            </div>
-
-            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-              <span className="text-slate-500 font-semibold uppercase text-[10px]">Payback Period</span>
-              <div className="text-2xl font-black text-orange-700 font-mono mt-1">6.4 Months</div>
-              <span className="text-[11px] text-orange-700 font-semibold block mt-1">Positive fiscal ROI achieved in Year 1</span>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );
