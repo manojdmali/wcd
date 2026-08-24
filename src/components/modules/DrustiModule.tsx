@@ -6,18 +6,23 @@ import {
 } from 'lucide-react';
 import { ODISHA_DISTRICTS } from '../../data/mockData';
 import { OdishaLogo } from '../common/OdishaLogo';
+import {
+  BarChart as RBarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+} from 'recharts';
 
 // ── Inline SVG Bar Chart ─────────────────────────────────────────────────────
 const BarChart: React.FC<{
   data: { label: string; value: number; max: number; color: string }[];
   height?: number;
 }> = ({ data, height = 120 }) => {
-  const barW = Math.floor(220 / data.length) - 4;
+  const gap = 6;
+  const longestLabel = data.length ? Math.max(...data.map(d => d.label.length)) : 8;
+  const barW = Math.max(14, Math.ceil(longestLabel * 4.4) + 4);
   return (
-    <svg width="100%" viewBox={`0 0 ${data.length * (barW + 4)} ${height + 28}`} className="w-full">
+    <svg width="100%" viewBox={`0 0 ${data.length * (barW + gap) + 4} ${height + 32}`} className="w-full">
       {data.map((d, i) => {
         const barH = Math.round((d.value / d.max) * height);
-        const x = i * (barW + 4);
+        const x = i * (barW + gap) + 2;
         const y = height - barH;
         return (
           <g key={i}>
@@ -25,8 +30,8 @@ const BarChart: React.FC<{
             <text x={x + barW / 2} y={y - 3} textAnchor="middle" fontSize={8} fill="#475569" fontWeight="700">
               {d.value}
             </text>
-            <text x={x + barW / 2} y={height + 14} textAnchor="middle" fontSize={7} fill="#94a3b8">
-              {d.label.length > 5 ? d.label.substring(0, 5) : d.label}
+            <text x={x + barW / 2} y={height + 18} textAnchor="middle" fontSize={8} fill="#94a3b8">
+              {d.label}
             </text>
           </g>
         );
@@ -109,6 +114,11 @@ export const DrustiModule: React.FC = () => {
 
   // Chart data — top 8 A-Z for bar charts
   const top8 = [...ODISHA_DISTRICTS].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 8);
+
+  // All 30 districts A-Z for full-count charts
+  const distAZ = [...ODISHA_DISTRICTS].sort((a, b) => a.name.localeCompare(b.name));
+  const prahariData = distAZ.map(d => ({ name: d.name, value: d.prahariAccuracyPercent, color: d.prahariAccuracyPercent >= 94 ? '#7c3aed' : d.prahariAccuracyPercent >= 91 ? '#a78bfa' : '#c4b5fd' }));
+  const dbtData = distAZ.map(d => ({ name: d.name, value: d.paymentSuccessRate, color: d.paymentSuccessRate >= 99 ? '#059669' : d.paymentSuccessRate >= 98 ? '#34d399' : '#fbbf24' }));
 
   // Doughnut: zone distribution
   const zoneCounts = ODISHA_DISTRICTS.reduce((acc, d) => {
@@ -270,10 +280,17 @@ export const DrustiModule: React.FC = () => {
             </h4>
             <span className="text-[10px] font-bold bg-purple-50 border border-purple-200 text-purple-700 px-2 py-0.5 rounded-lg">Target: 95%</span>
           </div>
-          <BarChart
-            height={80}
-            data={top8.map(d => ({ label: d.name, value: d.prahariAccuracyPercent, max: 100, color: d.prahariAccuracyPercent >= 94 ? '#7c3aed' : d.prahariAccuracyPercent >= 91 ? '#a78bfa' : '#c4b5fd' }))}
-          />
+          <ResponsiveContainer width="100%" height={220}>
+            <RBarChart data={prahariData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }} barSize={10}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} interval={0} angle={-60} textAnchor="end" height={80} />
+              <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} domain={[85, 100]} />
+              <Tooltip contentStyle={{ fontSize: 10 }} formatter={(v: any) => [`${v}%`, 'Accuracy']} />
+              <Bar dataKey="value" radius={[2, 2, 0, 0]} name="Accuracy %">
+                {prahariData.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Bar>
+            </RBarChart>
+          </ResponsiveContainer>
         </div>
         <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
@@ -283,10 +300,17 @@ export const DrustiModule: React.FC = () => {
             </h4>
             <span className="text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-0.5 rounded-lg">Target: 99.5%</span>
           </div>
-          <BarChart
-            height={80}
-            data={top8.map(d => ({ label: d.name, value: d.paymentSuccessRate, max: 100, color: d.paymentSuccessRate >= 99 ? '#059669' : d.paymentSuccessRate >= 98 ? '#34d399' : '#fbbf24' }))}
-          />
+          <ResponsiveContainer width="100%" height={220}>
+            <RBarChart data={dbtData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }} barSize={10}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} interval={0} angle={-60} textAnchor="end" height={80} />
+              <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} domain={[95, 100]} />
+              <Tooltip contentStyle={{ fontSize: 10 }} formatter={(v: any) => [`${v}%`, 'Success Rate']} />
+              <Bar dataKey="value" radius={[2, 2, 0, 0]} name="Success %">
+                {dbtData.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Bar>
+            </RBarChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
@@ -341,7 +365,7 @@ export const DrustiModule: React.FC = () => {
                   className={`${bg} ${text} rounded-xl p-2.5 text-left transition-all cursor-pointer border-2 ${
                     isSelected ? 'border-white ring-2 ring-purple-400 scale-[1.02]' : 'border-transparent'
                   }`}>
-                  <p className="text-[11px] font-extrabold leading-tight truncate">{d.name}</p>
+                  <p className="text-[11px] font-extrabold leading-tight">{d.name}</p>
                   <p className="text-[13px] font-black font-mono mt-0.5">{heatValue(d)}</p>
                   <p className="text-[9px] opacity-80 mt-0.5">{d.zone.split(' ')[0]}</p>
                 </button>

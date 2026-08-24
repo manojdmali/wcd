@@ -32,6 +32,8 @@ interface AppContextType {
   setCitizenActiveTab: (tab: 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs') => void;
   isAdminAuthenticated: boolean;
   setIsAdminAuthenticated: (v: boolean) => void;
+  isCitizenAuthenticated: boolean;
+  setIsCitizenAuthenticated: (v: boolean) => void;
   toasts: Toast[];
   addToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   removeToast: (id: string) => void;
@@ -50,8 +52,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [isOffline, setIsOffline] = useState<boolean>(false);
   const [currentCitizen, setCurrentCitizen] = useState<Person>(SYNTHETIC_CITIZENS[0]);
   const [currentHousehold] = useState<Household>(SYNTHETIC_HOUSEHOLD);
-  const [citizenActiveTab, setCitizenActiveTab] = useState<'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs'>('profile');
+  const [citizenActiveTab, setCitizenActiveTab] = useState<'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs'>('schemes');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [isCitizenAuthenticated, setIsCitizenAuthenticated] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = (
@@ -95,6 +98,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setCitizenActiveTab,
         isAdminAuthenticated,
         setIsAdminAuthenticated,
+        isCitizenAuthenticated,
+        setIsCitizenAuthenticated,
         toasts,
         addToast,
         removeToast,

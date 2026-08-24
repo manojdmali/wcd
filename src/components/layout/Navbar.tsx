@@ -33,7 +33,8 @@ import {
   Calculator,
   Search,
   Languages,
-  LogOut
+  LogOut,
+  LogIn
 } from 'lucide-react';
 import { Role } from '../../types';
 import { OdishaLogo } from '../common/OdishaLogo';
@@ -51,6 +52,8 @@ export const Navbar: React.FC = () => {
     setPortalSection,
     isAdminAuthenticated,
     setIsAdminAuthenticated,
+    isCitizenAuthenticated,
+    setIsCitizenAuthenticated,
     fontSize,
     setFontSize,
     highContrast,
@@ -125,7 +128,7 @@ export const Navbar: React.FC = () => {
           : language === 'hi'
           ? 'डीबीटी भुगतान'
           : 'DBT Payments',
-      badge: '₹17,500',
+      badge: isCitizenAuthenticated ? '₹17,500' : 'DBT',
       icon: CreditCard,
       desc: language === 'or' ? 'ସୁଭଦ୍ରା ଓ ମମତା ଲେଜର' : language === 'hi' ? 'सुभद्रा एवं ममता लेज़र' : 'Subhadra & MAMATA'
     },
@@ -227,6 +230,10 @@ export const Navbar: React.FC = () => {
   const handleCitizenMenuClick = (item: typeof citizenMenuItems[0]) => {
     setActiveModule(item.moduleId);
     if (item.moduleId === 'citizen') {
+      if (!isCitizenAuthenticated && ['profile', 'details', 'dbt', 'grievances'].includes(item.tabId)) {
+        setIsCitizenAuthenticated(true);
+        addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+      }
       setCitizenActiveTab(item.tabId as 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs');
     }
     setMobileMenuOpen(false);
@@ -514,13 +521,28 @@ export const Navbar: React.FC = () => {
 
             {/* Right: beneficiary pill (citizen) or role picker / logout (admin) */}
             {portalSection === 'citizen' ? (
-              <div className="hidden lg:flex items-center gap-1.5 shrink-0 text-xs font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                <span className="whitespace-nowrap">
-                  {language === 'or' ? 'ହିତାଧିକାରୀ: ' : language === 'hi' ? 'लाभार्थी: ' : 'Beneficiary: '}
-                  <strong className="text-slate-900">Smt. Binapani Das</strong>
-                </span>
-              </div>
+              isCitizenAuthenticated ? (
+                <div className="hidden lg:flex items-center gap-1.5 shrink-0 text-xs font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    {language === 'or' ? 'ହିତାଧିକାରୀ: ' : language === 'hi' ? 'लाभार्थी: ' : 'Beneficiary: '}
+                    <strong className="text-slate-900">{currentCitizen.displayName}</strong>
+                  </span>
+                </div>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsCitizenAuthenticated(true);
+                    setCitizenActiveTab('profile');
+                    addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+                  }}
+                  className="hidden lg:flex items-center gap-1.5 shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-orange-600 transition-all cursor-pointer shadow-xs"
+                  title="Citizen Login"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span className="whitespace-nowrap">Citizen Login</span>
+                </button>
+              )
             ) : isAdminAuthenticated ? (
               <div className="flex items-center gap-2 shrink-0">
                 <div className="hidden lg:flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300">
@@ -591,19 +613,41 @@ export const Navbar: React.FC = () => {
                   <LanguageSelector variant="mobile" onLanguageChange={() => setMobileMenuOpen(false)} />
                 </div>
 
-                {/* Beneficiary Quick Card */}
-                <div className="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-orange-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
-                    {currentCitizen.displayName.charAt(0)}
+                {/* Beneficiary Quick Card — login prompt when guest */}
+                {isCitizenAuthenticated ? (
+                  <div className="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-orange-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                      {currentCitizen.displayName.charAt(0)}
+                    </div>
+                    <div className="truncate">
+                      <h4 className="text-xs font-bold text-slate-900 truncate">{currentCitizen.displayName}</h4>
+                      <p className="text-[10px] text-slate-600 truncate">{currentCitizen.village}, {currentCitizen.district}</p>
+                      <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-full inline-block mt-0.5">
+                        {getTranslation(language, 'verifiedGoldenId')}
+                      </span>
+                    </div>
                   </div>
-                  <div className="truncate">
-                    <h4 className="text-xs font-bold text-slate-900 truncate">{currentCitizen.displayName}</h4>
-                    <p className="text-[10px] text-slate-600 truncate">{currentCitizen.village}, {currentCitizen.district}</p>
-                    <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-full inline-block mt-0.5">
-                      {getTranslation(language, 'verifiedGoldenId')}
-                    </span>
-                  </div>
-                </div>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setIsCitizenAuthenticated(true);
+                      setCitizenActiveTab('profile');
+                      setMobileMenuOpen(false);
+                      addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+                    }}
+                    className="w-full bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-2xl p-3 flex items-center gap-3 border border-orange-500 shadow-xs cursor-pointer hover:opacity-90 transition-opacity"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                      <LogIn className="w-5 h-5" />
+                    </div>
+                    <div className="text-left">
+                      <h4 className="text-xs font-extrabold">{language === 'or' ? 'ନାଗରିକ ଲଗ୍ ଇନ୍' : language === 'hi' ? 'नागरिक लॉगिन' : 'Citizen Login'}</h4>
+                      <p className="text-[10px] text-orange-100">
+                        {language === 'or' ? 'ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ ସେବା ଦେଖିବାକୁ ଲଗ୍ ଇନ୍ କରନ୍ତୁ' : language === 'hi' ? 'अपनी व्यक्तिगत सेवाएँ देखने के लिए लॉगिन करें' : 'Log in to view your personal services'}
+                      </p>
+                    </div>
+                  </button>
+                )}
 
                 {/* Mobile Drawer Search Bar */}
                 <div className="pt-1">
@@ -755,6 +799,10 @@ export const Navbar: React.FC = () => {
         <button
           onClick={() => {
             setActiveModule('citizen');
+            if (!isCitizenAuthenticated) {
+              setIsCitizenAuthenticated(true);
+              addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+            }
             setCitizenActiveTab('profile');
           }}
           className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-all cursor-pointer ${
@@ -773,6 +821,10 @@ export const Navbar: React.FC = () => {
         <button
           onClick={() => {
             setActiveModule('citizen');
+            if (!isCitizenAuthenticated) {
+              setIsCitizenAuthenticated(true);
+              addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+            }
             setCitizenActiveTab('details');
           }}
           className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-all cursor-pointer ${
@@ -791,6 +843,10 @@ export const Navbar: React.FC = () => {
         <button
           onClick={() => {
             setActiveModule('citizen');
+            if (!isCitizenAuthenticated) {
+              setIsCitizenAuthenticated(true);
+              addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+            }
             setCitizenActiveTab('dbt');
           }}
           className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-all cursor-pointer ${

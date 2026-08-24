@@ -32,7 +32,11 @@ import {
   Download,
   Filter,
   Phone,
-  RefreshCw
+  RefreshCw,
+  LogIn,
+  Lock,
+  LogOut,
+  BarChart3
 } from 'lucide-react';
 import { ODISHA_SCHEMES, MOCK_PAYMENTS, MOCK_GRIEVANCES } from '../../data/mockData';
 import { HeroVideo } from '../common/HeroVideo';
@@ -49,6 +53,9 @@ export const CitizenPortal: React.FC = () => {
     setIsAssistantOpen,
     citizenActiveTab,
     setCitizenActiveTab,
+    isCitizenAuthenticated,
+    setIsCitizenAuthenticated,
+    setActiveModule,
     addToast
   } = useApp();
 
@@ -99,12 +106,36 @@ export const CitizenPortal: React.FC = () => {
     addToast('Grievance lodged successfully. Tracking token generated.', 'success');
   };
 
+  const handleCitizenLogin = (tab: 'profile' | 'details' | 'dbt' | 'schemes' | 'grievances' | 'faqs' = 'profile') => {
+    setIsCitizenAuthenticated(true);
+    setCitizenActiveTab(tab);
+    addToast(`Citizen login successful. Welcome, ${currentCitizen.displayName}!`, 'success');
+  };
+
+  const handleCitizenLogout = () => {
+    setIsCitizenAuthenticated(false);
+    setCitizenActiveTab('schemes');
+    addToast('You have been logged out. Personal data is now hidden.', 'info');
+  };
+
+  // Logged-out users should only ever land on public sections
+  useEffect(() => {
+    if (!isCitizenAuthenticated && ['profile', 'details', 'dbt', 'grievances'].includes(citizenActiveTab)) {
+      setCitizenActiveTab('schemes');
+    }
+  }, [isCitizenAuthenticated]);
+
   const handleShowcaseAction = (action: string) => {
     if (action === 'check_dbt') {
-      setCitizenActiveTab('dbt');
+      if (!isCitizenAuthenticated) handleCitizenLogin('dbt');
+      else setCitizenActiveTab('dbt');
     } else if (action === 'view_schemes') {
       setCitizenActiveTab('schemes');
     } else if (action === 'eligibility_check') {
+      if (!isCitizenAuthenticated) {
+        addToast('Please log in to run the Eligibility Checker', 'info');
+        return;
+      }
       setIsEligibilityOpen(true);
     }
   };
@@ -151,7 +182,8 @@ export const CitizenPortal: React.FC = () => {
       {/* ── WELCOME STRIP + QUICK ACTION TILES ── */}
       <div className="space-y-4">
 
-        {/* Beneficiary Welcome Banner */}
+        {/* Welcome Banner — personal when logged in, public when guest */}
+        {isCitizenAuthenticated ? (
         <div className="bg-gradient-to-r from-orange-700 to-amber-600 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg relative overflow-hidden">
           {/* subtle bg watermark */}
           <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
@@ -189,10 +221,56 @@ export const CitizenPortal: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5" />
               {language === 'or' ? 'AI ସହାୟତା' : language === 'hi' ? 'AI सहायता' : 'Ask AI'}
             </button>
+            <button
+              onClick={handleCitizenLogout}
+              title="Log out"
+              className="flex items-center gap-1.5 bg-white/20 border border-white/30 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl hover:bg-white/30 transition-colors cursor-pointer shadow-sm"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              {language === 'or' ? 'ଲଗ ଆଉଟ' : language === 'hi' ? 'लॉग आउट' : 'Logout'}
+            </button>
           </div>
         </div>
 
-        {/* Quick-Action 6-tile Grid */}
+) : (
+        <div className="bg-gradient-to-r from-slate-800 to-slate-900 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg relative overflow-hidden border border-slate-700">
+          {/* subtle bg watermark */}
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
+            <OdishaLogo size="xl" className="w-28 h-28" />
+          </div>
+          <div className="flex items-center gap-3 z-10">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md shrink-0">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                {language === 'or' ? 'ସାର୍ବଜନୀନ ନାଗରିକ ସେବା' : language === 'hi' ? 'सार्वजनिक नागरिक सेवाएँ' : 'Public Citizen Services'}
+              </p>
+              <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
+                {language === 'or' ? 'ସୁଚେତା ଓଡ଼ିଶାକୁ ସ୍ଵାଗତ' : language === 'hi' ? 'सुचेता ओडिशा में आपका स्वागत है' : 'Welcome to SUCHETA, Odisha'}
+              </h3>
+              <p className="text-xs text-slate-300 font-medium mt-0.5">
+                {language === 'or' ? 'ଯୋଜନା, DBT, ପୋଷଣ ଏବଂ ଅଭିଯୋଗ ସେବା ପାଇଁ ଆପଣଙ୍କ ସରକାରୀ ପୋର୍ଟାଲ' : language === 'hi' ? 'योजनाओं, DBT, पोषण और शिकायत सेवाओं के लिए आपका सरकारी पोर्टल' : 'Your government portal for schemes, DBT, nutrition & grievance services'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 z-10">
+            <span className="flex items-center gap-1.5 bg-white/10 border border-white/20 text-slate-200 text-[11px] font-bold px-3 py-1.5 rounded-xl">
+              <Lock className="w-3.5 h-3.5 text-emerald-400" />
+              DPDP Compliant
+            </span>
+            <button
+              onClick={() => handleCitizenLogin('profile')}
+              className="flex items-center gap-1.5 bg-white text-orange-700 text-[11px] font-extrabold px-4 py-2 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer shadow-md"
+            >
+              <LogIn className="w-4 h-4" />
+              {language === 'or' ? 'ନାଗରିକ ଲଗ୍ ଇନ୍' : language === 'hi' ? 'नागरिक लॉगिन' : 'Citizen Login'}
+            </button>
+          </div>
+        </div>
+        )}
+        {/* Quick Actions — personal tiles when logged in, public services when guest */}
+        {isCitizenAuthenticated ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             {
@@ -254,7 +332,13 @@ export const CitizenPortal: React.FC = () => {
             return (
               <button
                 key={tab}
-                onClick={() => setCitizenActiveTab(tab)}
+                onClick={() => {
+                  if (!isCitizenAuthenticated && ['profile', 'details', 'dbt', 'grievances'].includes(tab)) {
+                    handleCitizenLogin(tab);
+                  } else {
+                    setCitizenActiveTab(tab);
+                  }
+                }}
                 className={`flex flex-col items-start gap-2.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
                   isActive
                     ? `${activeBg} text-white`
@@ -272,6 +356,49 @@ export const CitizenPortal: React.FC = () => {
             );
           })}
         </div>
+        ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Public: Schemes Catalog */}
+          <button
+            onClick={() => setCitizenActiveTab('schemes')}
+            className="flex flex-col items-start gap-2.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 bg-white border-slate-200 hover:border-amber-300 text-left"
+          >
+            <div className="p-2 rounded-xl border bg-amber-50 border-amber-200">
+              <BookOpen className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold leading-tight text-slate-900">Schemes</p>
+              <p className="text-[10px] font-medium mt-0.5 text-slate-500">Browse all 9 schemes & check eligibility</p>
+            </div>
+          </button>
+          {/* Public: Transparency Dashboard */}
+          <button
+            onClick={() => setActiveModule('transparency')}
+            className="flex flex-col items-start gap-2.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 bg-white border-slate-200 hover:border-orange-300 text-left"
+          >
+            <div className="p-2 rounded-xl border bg-emerald-50 border-emerald-200">
+              <BarChart3 className="w-5 h-5 text-emerald-600" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold leading-tight text-slate-900">Public Dashboard</p>
+              <p className="text-[10px] font-medium mt-0.5 text-slate-500">Transparency metrics across 30 districts</p>
+            </div>
+          </button>
+          {/* Public: FAQs & Help */}
+          <button
+            onClick={() => setCitizenActiveTab('faqs')}
+            className="flex flex-col items-start gap-2.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 bg-white border-slate-200 hover:border-indigo-300 text-left"
+          >
+            <div className="p-2 rounded-xl border bg-indigo-50 border-indigo-200">
+              <Activity className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold leading-tight text-slate-900">FAQs & Help</p>
+              <p className="text-[10px] font-medium mt-0.5 text-slate-500">Common questions & guidance</p>
+            </div>
+          </button>
+        </div>
+        )}
 
       </div>
 
@@ -281,7 +408,7 @@ export const CitizenPortal: React.FC = () => {
       {/* ------------------------------------------------------------------------- */}
       {/* SECTION 1: 👤 CITIZEN PROFILE & DIGITAL IDENTITY CARD                      */}
       {/* ------------------------------------------------------------------------- */}
-      {citizenActiveTab === 'profile' && (
+      {isCitizenAuthenticated && citizenActiveTab === 'profile' && (
         <div className="space-y-6 animate-in fade-in duration-300">
           
           {/* Main Golden Record Official Digital ID Card */}
@@ -470,7 +597,7 @@ export const CitizenPortal: React.FC = () => {
       {/* ------------------------------------------------------------------------- */}
       {/* SECTION 2: 📋 HOUSEHOLD & CHILD NUTRITION DETAILS                         */}
       {/* ------------------------------------------------------------------------- */}
-      {citizenActiveTab === 'details' && (
+      {isCitizenAuthenticated && citizenActiveTab === 'details' && (
         <div className="space-y-6 animate-in fade-in duration-300">
           
           {/* Household Hierarchy Members Grid */}
@@ -577,7 +704,7 @@ export const CitizenPortal: React.FC = () => {
       {/* ------------------------------------------------------------------------- */}
       {/* SECTION 3: 💳 DIRECT BENEFIT TRANSFER (DBT) LEDGER                        */}
       {/* ------------------------------------------------------------------------- */}
-      {citizenActiveTab === 'dbt' && (
+      {isCitizenAuthenticated && citizenActiveTab === 'dbt' && (
         <div className="space-y-6 animate-in fade-in duration-300">
           
           {/* DBT Top Summary Banner */}
@@ -727,11 +854,16 @@ export const CitizenPortal: React.FC = () => {
               </div>
 
               <button
-                onClick={() => setIsEligibilityOpen(true)}
+                onClick={() => {
+                  if (!isCitizenAuthenticated) {
+                    handleCitizenLogin('schemes');
+                  }
+                  setIsEligibilityOpen(true);
+                }}
                 className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-sm text-xs cursor-pointer"
               >
                 <Calculator className="w-4 h-4" />
-                <span>AI Eligibility Screener</span>
+                <span>{isCitizenAuthenticated ? 'AI Eligibility Screener' : (language === 'or' ? 'ନାଗରିକ ଲଗ୍ ଇନ୍ କରନ୍ତୁ' : language === 'hi' ? 'लॉगिन करके देखें' : 'Login for Eligibility')}</span>
               </button>
             </div>
 
@@ -850,7 +982,7 @@ export const CitizenPortal: React.FC = () => {
       {/* ------------------------------------------------------------------------- */}
       {/* SECTION 5: 📝 GRIEVANCES & ORTPSA 7-DAY RESOLUTION FORUM                  */}
       {/* ------------------------------------------------------------------------- */}
-      {citizenActiveTab === 'grievances' && (
+      {isCitizenAuthenticated && citizenActiveTab === 'grievances' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-300">
           
           {/* File New Grievance Form */}

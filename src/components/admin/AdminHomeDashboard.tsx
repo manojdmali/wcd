@@ -113,9 +113,9 @@ export const AdminHomeDashboard: React.FC = () => {
   if (isStateOrCollector) {
     // Chart data
     const distAZ = [...ODISHA_DISTRICTS].sort((a,b) => a.name.localeCompare(b.name));
-    const barUW = distAZ.map(d => ({ name: d.name.substring(0,5), uw: d.underweightNFHS5, stunted: d.stuntedNFHS5, wasted: d.wastedNFHS5 }));
-    const barDBT = distAZ.map(d => ({ name: d.name.substring(0,5), rate: d.paymentSuccessRate, prahari: d.prahariAccuracyPercent }));
-    const barAWC = distAZ.map(d => ({ name: d.name.substring(0,5), op: d.operationalAWCs, sanc: d.sanctionedAWCs }));
+    const barUW = distAZ.map(d => ({ name: d.name, uw: d.underweightNFHS5, stunted: d.stuntedNFHS5, wasted: d.wastedNFHS5 }));
+    const barDBT = distAZ.map(d => ({ name: d.name, rate: d.paymentSuccessRate, prahari: d.prahariAccuracyPercent }));
+    const barAWC = distAZ.map(d => ({ name: d.name, op: d.operationalAWCs, sanc: d.sanctionedAWCs }));
     const pieZone = [
       { name: 'Coastal', value: ODISHA_DISTRICTS.filter(d=>d.zone==='Coastal').length, color: '#3b82f6' },
       { name: 'S/Tribal', value: ODISHA_DISTRICTS.filter(d=>d.zone==='Southern / Tribal').length, color: '#f97316' },
@@ -318,10 +318,10 @@ export const AdminHomeDashboard: React.FC = () => {
                 ))}
               </div>
             </div>
-            <ResponsiveContainer width="100%" height={200}>
+            <ResponsiveContainer width="100%" height={250}>
               <BarChart data={barUW} margin={{ top: 4, right: 4, left: -20, bottom: 0 }} barSize={6}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} interval={0} angle={-60} textAnchor="end" height={80} />
                 <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} domain={[0, 50]} />
                 <Tooltip contentStyle={{ fontSize: 10 }} />
                 <Bar dataKey="uw" fill="#e11d48" radius={[2,2,0,0]} name="Underweight %" />
@@ -401,10 +401,10 @@ export const AdminHomeDashboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
             <h4 className="text-sm font-extrabold text-slate-900 mb-3">PRAHARI Accuracy & DBT Success % (A–Z)</h4>
-            <ResponsiveContainer width="100%" height={180}>
+            <ResponsiveContainer width="100%" height={220}>
               <BarChart data={barDBT} margin={{ top: 4, right: 4, left: -20, bottom: 0 }} barSize={7}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} interval={0} angle={-60} textAnchor="end" height={80} />
                 <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} domain={[85, 100]} />
                 <Tooltip contentStyle={{ fontSize: 10 }} />
                 <Legend iconSize={8} wrapperStyle={{ fontSize: 9 }} />
@@ -415,10 +415,10 @@ export const AdminHomeDashboard: React.FC = () => {
           </div>
           <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
             <h4 className="text-sm font-extrabold text-slate-900 mb-3">Operational vs Sanctioned AWCs (A–Z)</h4>
-            <ResponsiveContainer width="100%" height={180}>
+            <ResponsiveContainer width="100%" height={220}>
               <BarChart data={barAWC} margin={{ top: 4, right: 4, left: -20, bottom: 0 }} barSize={7}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 8, fill: '#94a3b8' }} interval={0} angle={-60} textAnchor="end" height={80} />
                 <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} />
                 <Tooltip contentStyle={{ fontSize: 10 }} />
                 <Legend iconSize={8} wrapperStyle={{ fontSize: 9 }} />
