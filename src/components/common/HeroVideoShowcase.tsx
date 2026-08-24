@@ -383,7 +383,7 @@ export const HeroVideoShowcase: React.FC<HeroVideoShowcaseProps> = ({ onActionCl
             <p className="text-xs text-slate-600 mt-0.5 font-medium">
               {language === 'or'
                 ? 'ରାଜ୍ୟ ଏକୀକୃତ ଶିଶୁ, ସ୍ୱାସ୍ଥ୍ୟ-ପୋଷଣ ଓ ଅଧିକାର ଅନୁଧ୍ୟାନ ବ୍ୟବସ୍ଥା (SUCHETA)'
-                : 'State Unified Child, Health-Nutrition & Entitlement Tracking Architecture'}
+                : 'State Unified Child & Women Empowerment Tracking Application'}
             </p>
           </div>
         </div>

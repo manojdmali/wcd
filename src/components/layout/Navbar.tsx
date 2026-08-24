@@ -351,10 +351,10 @@ export const Navbar: React.FC = () => {
               </div>
               <p className="text-[10px] sm:text-xs font-semibold text-slate-600 line-clamp-1">
                 {language === 'or'
-                  ? 'ରାଜ୍ୟ ଏକୀକୃତ ଶିଶୁ, ସ୍ୱାସ୍ଥ୍ୟ-ପୋଷଣ ଓ ଅଧିକାର ବ୍ୟବସ୍ଥା'
+                  ? 'ରାଜ୍ୟ ଏକୀକୃତ ଶିଶୁ ଓ ମହିଳା ସଶକ୍ତୀକରଣ ଟ୍ରାକିଂ ଆପ୍ଲିକେସନ'
                   : language === 'hi'
-                  ? 'राज्य एकीकृत बाल, स्वास्थ्य-पोषण एवं सामाजिक सुरक्षा प्रणाली'
-                  : 'State Unified Child, Health & Entitlement Tracking'}
+                  ? 'राज्य एकीकृत बाल एवं महिला सशक्तिकरण ट्रैकिंग एप्लिकेशन'
+                  : 'State Unified Child & Women Empowerment Tracking Application'}
               </p>
             </div>
           </div>

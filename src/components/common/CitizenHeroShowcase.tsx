@@ -316,10 +316,10 @@ export const CitizenHeroShowcase: React.FC<{
               </div>
               <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">
                 {language === 'or'
-                  ? 'ସୁଚେତା — ରାଜ୍ୟ ସାମାଜିକ ସୁରକ୍ଷା ଓ ଶିଶୁ ପୋଷଣ ଏକୀକୃତ ପୋର୍ଟାଲ'
+                  ? 'ସୁଚେତା — ରାଜ୍ୟ ଏକୀକୃତ ଶିଶୁ ଓ ମହିଳା ସଶକ୍ତୀକରଣ ଟ୍ରାକିଂ ଆପ୍ଲିକେସନ'
                   : language === 'hi'
-                  ? 'सुचेता — राज्य सामाजिक सुरक्षा एवं बाल पोषण एकीकृत पोर्टल'
-                  : 'SUCHETA — State Unified Child, Health & Entitlement Portal'}
+                  ? 'सुचेता — राज्य एकीकृत बाल एवं महिला सशक्तिकरण ट्रैकिंग एप्लिकेशन'
+                  : 'SUCHETA — State Unified Child & Women Empowerment Tracking Application'}
               </h2>
             </div>
           </div>
